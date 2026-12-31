@@ -1,0 +1,82 @@
+Yosys 0.71.188-dev.1267 / generic cells before technology mapping
+Game core after AIG conversion: 628 D flip-flops, 17213 AND or NOT gates.
+These are logical cells, not FPGA LUTs. No place and route or physical timing measurement.
+
+8. Printing statistics.
+
+=== runner ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1022 wires
+     3305 wire bits
+      128 public wires
+     1090 public wire bits
+       22 ports
+      151 port bits
+     2694 cells
+      598   $_AND_
+       14   $_DFFE_PP_
+      686   $_MUX_
+      181   $_NOT_
+      409   $_OR_
+      510   $_SDFFCE_PN0P_
+        2   $_SDFFCE_PP0P_
+       92   $_SDFFE_PP0P_
+        6   $_SDFFE_PP1P_
+        4   $_SDFF_PP0_
+      190   $_XOR_
+        2   $scopeinfo
+
+
+
+8. Printing statistics.
+
+=== board ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1584 wires
+     6291 wire bits
+      153 public wires
+     1231 public wire bits
+        6 ports
+       21 port bits
+     3798 cells
+     1072   $_AND_
+       13   $_DFFE_PP_
+        5   $_DFF_P_
+      775   $_MUX_
+      325   $_NOT_
+      648   $_OR_
+      510   $_SDFFCE_PN0P_
+       92   $_SDFFE_PP0P_
+        6   $_SDFFE_PP1P_
+       24   $_SDFF_PP0_
+      324   $_XOR_
+        4   $scopeinfo
+
+
+
+8. Printing statistics.
+
+=== ak10 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      971 wires
+     4513 wire bits
+      160 public wires
+     1881 public wire bits
+       20 ports
+      129 port bits
+     4311 cells
+      492   $_AND_
+     1034   $_DFFE_PP_
+     1730   $_MUX_
+       51   $_NOT_
+      254   $_OR_
+      670   $_SDFFCE_PN0P_
+       37   $_SDFFE_PP0P_
+       43   $_XOR_
+

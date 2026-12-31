@@ -1,0 +1,6 @@
+PASS: speed.asm matches all seven cartridge words
+PASS: output 84, data RAM round trip, HALT
+PASS: controls, pause, crash, restart, CPU speed changes and win
+PASS: 1972 edges x 17 output signals match Icarus RTL simulation
+PASS: 420000 pixel clocks, sync, blanking, sprite and frame enable
+PASS: all 16 opcodes, taken and untaken branches, 42 CPU edges match Icarus

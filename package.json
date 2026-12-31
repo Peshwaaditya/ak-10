@@ -1,0 +1,17 @@
+{
+  "name": "ak10-pocket-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.cjs",
+    "synth": "node tools/synth.mjs",
+    "test": "node tools/verify.mjs",
+    "model": "node test-model.cjs",
+    "check": "npm run synth && npm test"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {
+    "@veriflow/iverilog-wasm": "0.1.4",
+    "@yowasp/yosys": "0.71.188-dev.1267"
+  }
+}

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121216">
+<script>
+  try {
+    if (localStorage.getItem('ak10-theme') === 'light')
+      document.documentElement.dataset.theme = 'light';
+  } catch {}
+</script>
+<title>AK-10 Pocket Arcade · Aaditya Kulkarni</title>
+<meta name="author" content="Aaditya Kulkarni">
+<meta name="description" content="Play Desert Run on a custom 10-bit console, inspect its live Verilog circuit and program the AK-10 processor.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="#console" aria-label="AK-10 home">
+<svg viewBox="0 0 36 30" aria-hidden="true"><path fill="currentColor" d="M0 27 12 3h7L7 27zm10 0L22 3h7L17 27zm10 0 7-14 7 14z"/></svg>
+AK-10</a>
+<nav>
+<a href="#console"><i data-icon="pad"></i>Console</a>
+<a href="#demo"><i data-icon="video"></i>Demo</a>
+<a href="#hardware"><i data-icon="chip"></i>Hardware</a>
+<a href="#cpu"><i data-icon="terminal"></i>CPU Lab</a>
+<a href="#source"><i data-icon="code"></i>Source</a>
+</nav>
+<div class="preferences">
+<button class="icon" id="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button>
+<a class="btn dark download" href="AK-10.zip" download><i data-icon="download"></i>Download<span> project</span></a>
+</div>
+</header>
+<main>
+<section id="console" class="page">
+<div class="studio">
+<div class="toolbar">
+<div class="game-name"><i data-icon="cart"></i>Desert Run <span>10-BIT</span></div>
+<div class="tools">
+<div class="paint" role="group" aria-label="Console finish">
+<button aria-label="Maroon and gold shell" data-color="tempe" title="Maroon and gold" aria-pressed="true"></button>
+<button aria-label="Pearl shell" data-color="pearl" title="Pearl" aria-pressed="false"></button>
+<button aria-label="Graphite shell" data-color="graphite" title="Graphite" aria-pressed="false"></button>
+<button aria-label="Lilac shell" data-color="lilac" title="Lilac" aria-pressed="false"></button>
+</div>
+<b></b>
+<button class="icon" id="sound" title="Mute sound" aria-label="Mute sound"><i data-icon="sound"></i></button>
+<button class="icon" id="expand" title="Fullscreen" aria-label="Fullscreen"><i data-icon="expand"></i></button>
+<button class="icon" id="help" title="How to play" aria-label="How to play"><i data-icon="help"></i></button>
+</div>
+</div>
+<div class="stage" id="stage">
+<div id="device" data-finish="tempe">
+<div class="under"></div><div class="shell"></div>
+<div class="power"><em></em>POWER</div>
+<svg class="sunmark" viewBox="0 0 90 48" aria-hidden="true">
+ <g fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M3 40H87M6 33L25 22L35 27L53 14L84 33H6M53 14L49 23L56 23L53 33"/>
+ <path d="M26 16A17 17 0 0 1 49 9M35 18A10 10 0 0 1 44 14"/>
+ </g></svg>
+<div class="glass">
+<button id="screen" title="Start or pause Desert Run" aria-label="Start or pause Desert Run"><canvas width="320" height="192" id="game"></canvas></button>
+<div class="mark">AK-10 <strong>POCKET ARCADE</strong></div>
+</div>
+<div class="padwell">
+<div class="cross"><div class="padcenter"></div></div>
+<button class="direction up" data-bit="4" aria-label="Up, jump"></button>
+<button class="direction down" data-bit="8" aria-label="Down, phase"></button>
+<button class="direction left" data-bit="1" aria-label="Move left"></button>
+<button class="direction right" data-bit="2" aria-label="Move right"></button>
+</div>
+<div class="actions">
+<button data-bit="8" class="circle b" aria-label="B, phase">B</button>
+<button data-bit="4" class="circle a" aria-label="A, jump">A</button>
+</div>
+<div class="minis">
+<button id="reset" aria-label="Reset console"><b></b>RESET</button>
+<button data-bit="16" aria-label="Start or pause"><b></b>START</button>
+</div>
+<div class="speaker" aria-hidden="true"></div>
+</div>
+</div>
+<div class="keyboard">
+<span><kbd>←</kbd><kbd>→</kbd>Move</span>
+<span><kbd>Z</kbd>Jump</span><span><kbd>X</kbd>Phase</span>
+<span><kbd>Enter</kbd>Start / Pause</span><span><kbd>R</kbd>Reset</span>
+</div>
+<div class="mobileKeys">
+<button data-bit="1" aria-label="Left">←</button><button data-bit="2" aria-label="Right">→</button>
+<button data-bit="16">Start</button><button data-bit="8">Phase</button><button data-bit="4">Jump</button>
+</div>
+</div>
+<div class="foot"><span><em></em><span id="status">System ready</span></span><span>ASU student project &nbsp;·&nbsp; Tempe, AZ</span></div>
+</section>
+<dialog id="guide"><div class="line"><h2>Desert Run</h2><button id="close" class="icon" aria-label="Close"><i data-icon="close"></i></button></div>
+<p>Run past A Mountain and dodge 16 cacti. You get a point each time a cactus leaves the screen. Every four points, the CPU speeds up the game.</p>
+<p><strong>A · Jump</strong> or press Z. Start your jump just before a cactus reaches you.</p>
+<p><strong>B · Phase</strong> or press X to pass through a cactus. Wait for the blue meter to refill before using it again.</p>
+<p>Press Enter, tap Start or tap the screen to play, pause or retry. Drag the shell to tilt the console.</p>
+<button class="btn primary" id="playnow">Play</button></dialog>
+
+<section id="demo" class="page wrap" hidden>
+<div class="intro"><div><h1>How Desert Run works</h1>
+<p>A one-minute walkthrough of the console, the jump circuit and the 10-bit CPU.</p></div>
+<a class="btn" href="#console"><i data-icon="pad"></i>Play Desert Run</a></div>
+<video aria-label="AK-10 gameplay and CPU walkthrough with side captions" controls playsinline preload="none" width="1920" height="1080" poster="media/preview.jpg">
+<source src="media/AK-10-Desert-Run.mp4" type="video/mp4">
+<a href="media/AK-10-Desert-Run.mp4">Watch the demo video</a>
+</video>
+<div class="demo-links">
+<a href="#cpu/cartridge">Try the speed program</a>
+<a href="media/AK-10.png">View project poster</a>
+<a href="media/AK-10-Desert-Run.mp4" download>Download video</a>
+</div>
+</section>
+<section id="hardware" class="page wrap" hidden>
+<div class="intro"><div><h1>Hardware</h1><p>Select a part of the console, then step through the game one frame at a time.</p></div>
+<a class="btn" href="#source/runner.v"><i data-icon="code"></i>Game code</a></div>
+<div class="columns">
+<div class="stack">
+<div class="panel">
+<div class="line"><h2>Inside the console</h2><small id="frame"></small></div>
+<div class="board" id="board">
+<svg viewBox="0 0 500 265" preserveAspectRatio="none" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M80 62H420V203H80V62 M250 62V203 M80 66H416V199H84V62 M246 62V203"/>
+<path d="M80 72H410V193H90V62 M240 62V203 M80 62V16H420V62 M80 203V249H420V203"/>
+</g></svg></div>
+<div id="probe"></div>
+</div>
+<div class="panel">
+<div class="line"><h2>Signal history</h2><small>Last 48 frames</small></div>
+<canvas width="1100" height="220" id="trace" aria-label="Timing traces of height, shield duration, instruction phase and speed"></canvas>
+</div>
+</div>
+<div class="stack">
+<div class="panel">
+<div class="line"><h2>Game display</h2><small id="mode"></small></div>
+<canvas id="monitor" width="320" height="192"></canvas>
+<div class="row" id="transport">
+<button class="btn primary" id="labrun">Run</button>
+<button class="btn" id="labstep">Step</button>
+<button class="btn" id="labreset">Reset</button></div>
+<div class="row" id="inject">
+<button class="btn" data-event="1">Left</button>
+<button class="btn" data-event="2">Right</button>
+<button class="btn" data-event="4">Jump</button>
+<button class="btn" data-event="8">Phase</button></div>
+<label class="line gap" for="impulse">Jump power <output id="power">10</output></label>
+<input id="impulse" type="range" min="7" max="14" value="10">
+<p class="note" id="hint">Try Jump, then Step. Watch the height change under Motion.</p>
+</div>
+<div class="panel"><div class="line"><h2>Why it speeds up</h2><a href="#cpu/cartridge">Open CPU Lab</a></div>
+<p class="note">The CPU reads the score from memory and sets the speed. At 8 points, the cacti move 4 pixels per frame.</p></div>
+</div>
+</div>
+</section>
+<section id="cpu" class="page wrap" hidden>
+<div class="intro"><div><h1>CPU Lab</h1><p>Try the game’s speed program on a separate CPU simulator. Edits here won’t change your game.</p></div>
+<a class="btn" href="#source/ak10.v"><i data-icon="code"></i>CPU code</a></div>
+<div class="columns lab">
+<div class="stack">
+<div class="panel">
+<div class="line"><h2>Assembly</h2><select id="example" aria-label="Example program"></select></div>
+<div id="scoreInput" hidden>
+<label class="line gap" for="mockScore">Game score <output id="testScore">8</output></label>
+<input id="mockScore" type="range" min="0" max="15" value="8">
+<p class="note">Press Run and move the slider. Watch OUT for the new speed.</p>
+</div>
+<textarea id="edit" aria-label="Program editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button class="btn primary" id="assemble">Assemble & load</button><button class="btn" id="hex">Export HEX</button></div>
+<p class="note" id="build" role="status"></p>
+</div>
+<details class="panel"><summary>Instruction set</summary><div id="isa"></div></details>
+</div>
+<div class="stack">
+<div class="panel">
+<div class="line"><h2>Processor</h2><small id="phase"></small></div>
+<div class="row"><button class="btn primary" id="run">Run</button><button class="btn" id="step" title="Complete one instruction">Step</button><button class="btn" id="clock" title="Advance one clock edge">Clock</button><button class="btn" id="clear">Reset</button></div>
+<div id="instruction"></div>
+<div id="registers"></div>
+<div class="line gap"><h2>Execution trace</h2><small id="cycles"></small></div>
+<div id="history"></div>
+</div>
+<details class="panel"><summary>Data memory · 64 × 10 bits</summary><div id="memory"></div></details>
+</div>
+</div></section>
+<section id="source" class="page wrap" hidden>
+<div class="intro"><div><h1>Source</h1><p>Created by <strong>Aaditya Kulkarni</strong></p><p>Start with the game loop in runner.v or read the CPU program in speed.asm.</p></div>
+<a class="btn" download href="AK-10.zip"><i data-icon="download"></i>AK-10.zip</a></div>
+<div class="files"><aside id="list"></aside>
+<div class="codebox"><div class="line"><h2 id="filename"></h2><button class="btn" id="copy"><i data-icon="copy"></i>Copy</button></div><p class="note" id="fileHint"></p><pre id="sourcecode" tabindex="0"></pre></div></div>
+</section></main>
+<script src="circuit.js"></script><script src="engine.js"></script><script src="cpu.js"></script>
+<script src="art.js"></script><script src="offline-rtl.js"></script><script src="app.js"></script></body></html>
